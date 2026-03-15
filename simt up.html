@@ -1,0 +1,1790 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Симт - Социальная сеть</title>
+    <style>
+        /* стили без изменений (такие же, как в предыдущей версии) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #1c1e21;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Шапка */
+        header {
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .nav-menu li {
+            margin-left: 10px;
+        }
+        
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+        
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .user-info span {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            background-color: #f02849;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        /* Основной контент */
+        .main-content {
+            display: flex;
+            margin-top: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* Левая колонка */
+        .left-sidebar {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        /* Центральная колонка */
+        .content-area {
+            flex: 2;
+            display: none;
+            min-width: 300px;
+        }
+        
+        .content-area.active {
+            display: block;
+        }
+        
+        /* Правая колонка */
+        .right-sidebar {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        /* Карточки */
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* Формы */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dddfe2;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            background-color: #1877f2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #166fe5;
+        }
+        
+        .btn-secondary {
+            background-color: #42b72a;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #36a420;
+        }
+        
+        .btn-premium {
+            background-color: #ffd700;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        /* Посты */
+        .post {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e4e6eb;
+            padding-bottom: 15px;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #1877f2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            border: 2px solid transparent;
+        }
+        
+        /* Стили для премиум-обводок */
+        .avatar.premium-tier-1 {
+            border-color: #cd7f32; /* медный */
+        }
+        .avatar.premium-tier-2 {
+            border-color: #c0c0c0; /* серебряный */
+        }
+        .avatar.premium-tier-3 {
+            border-color: #ffd700; /* золотой */
+        }
+        .avatar.premium-tier-4 {
+            border-color: #ff0000; /* красный (админ) */
+        }
+        
+        .premium-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+            color: #333;
+        }
+        .premium-badge.tier-1 { background-color: #cd7f32; color: white; }
+        .premium-badge.tier-2 { background-color: #c0c0c0; color: black; }
+        .premium-badge.tier-3 { background-color: #ffd700; color: black; }
+        .premium-badge.tier-4 { background-color: #ff0000; color: white; }
+        
+        .post-author {
+            font-weight: bold;
+        }
+        
+        .post-date {
+            color: #65676b;
+            font-size: 14px;
+        }
+        
+        .post-content {
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        
+        .post-image, .post-video {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .like-btn, .comment-btn {
+            background: none;
+            border: none;
+            color: #65676b;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .like-btn:hover, .comment-btn:hover {
+            background-color: #f0f2f5;
+        }
+        
+        .comments-section {
+            margin-top: 10px;
+            padding-left: 10px;
+            border-left: 2px solid #e4e6eb;
+        }
+        
+        .comment {
+            margin-bottom: 10px;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        /* Друзья */
+        .friends-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .friend-item {
+            text-align: center;
+        }
+        
+        .friend-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #1877f2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            font-size: 24px;
+            border: 3px solid transparent;
+        }
+        
+        /* Чат */
+        .chat-container {
+            display: flex;
+            height: 500px;
+            border: 1px solid #dddfe2;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .chat-list {
+            width: 30%;
+            border-right: 1px solid #dddfe2;
+            overflow-y: auto;
+        }
+        
+        .chat-item {
+            padding: 15px;
+            border-bottom: 1px solid #e4e6eb;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .chat-item:hover, .chat-item.active {
+            background-color: #f0f2f5;
+        }
+        
+        .chat-messages {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .messages-area {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 70%;
+        }
+        
+        .message.sent {
+            margin-left: auto;
+        }
+        
+        .message-content {
+            padding: 10px 15px;
+            border-radius: 18px;
+            background-color: #1877f2;
+            color: white;
+            display: inline-block;
+        }
+        
+        .message.sent .message-content {
+            background-color: #42b72a;
+        }
+        
+        .message-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #dddfe2;
+        }
+        
+        .message-input input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        /* SimTube */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .video-item {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .video-thumbnail {
+            width: 100%;
+            height: 180px;
+            background-color: #65676b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            cursor: pointer;
+        }
+        
+        .video-player {
+            width: 100%;
+            max-height: 400px;
+        }
+        
+        .video-info {
+            padding: 15px;
+        }
+        
+        /* Поиск по ID */
+        .search-result {
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #e4e6eb;
+            border-radius: 5px;
+        }
+        
+        /* Премиум-тарифы */
+        .premium-tiers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .tier-card {
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .tier-card:hover {
+            transform: scale(1.02);
+        }
+        .tier-card.selected {
+            border-color: #1877f2;
+            box-shadow: 0 0 10px rgba(24,119,242,0.3);
+        }
+        .tier-card.tier-1 { border-color: #cd7f32; }
+        .tier-card.tier-2 { border-color: #c0c0c0; }
+        .tier-card.tier-3 { border-color: #ffd700; }
+        .tier-card.tier-4 { border-color: #ff0000; }
+        
+        .tier-price {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #42b72a;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-menu {
+                justify-content: center;
+            }
+            .nav-menu li {
+                margin: 5px;
+            }
+            .user-info {
+                justify-content: center;
+            }
+            .main-content {
+                flex-direction: column;
+            }
+            .chat-container {
+                flex-direction: column;
+                height: 600px;
+            }
+            .chat-list, .chat-messages {
+                width: 100%;
+            }
+            .chat-list {
+                height: 30%;
+            }
+            .chat-messages {
+                height: 70%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка (видна только после входа) -->
+    <header id="header" style="display: none;">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">Симт</a>
+                
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active" data-page="feed">Лента</a></li>
+                    <li><a href="#" class="nav-link" data-page="chats">Чаты</a></li>
+                    <li><a href="#" class="nav-link" data-page="friends">Друзья</a></li>
+                    <li><a href="#" class="nav-link" data-page="simtube">SimTube</a></li>
+                    <li><a href="#" class="nav-link" data-page="profile">Профиль</a></li>
+                </ul>
+                
+                <div class="user-info">
+                    <span id="current-username">Пользователь</span>
+                    <button class="logout-btn" id="logout-btn">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Основной контент (виден только после входа) -->
+    <div class="container" id="main-container" style="display: none;">
+        <div class="main-content">
+            <!-- Левая колонка -->
+            <div class="left-sidebar">
+                <div class="card">
+                    <h3>🔍 Поиск по ID</h3>
+                    <div class="form-group">
+                        <input type="text" id="search-user-id" placeholder="Введите ID пользователя">
+                    </div>
+                    <button class="btn" id="search-user-btn">Найти</button>
+                    <div id="search-result" class="search-result" style="display: none;"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Премиум пользователи</h3>
+                    <div id="premium-users-list" class="friends-list">
+                        <!-- будет заполнено динамически -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Добавить друга</h3>
+                    <div class="form-group">
+                        <input type="text" id="friend-name" placeholder="Введите имя пользователя">
+                    </div>
+                    <button class="btn" id="add-friend-btn">Отправить заявку</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Заявки в друзья</h3>
+                    <div id="friend-requests"></div>
+                </div>
+            </div>
+            
+            <!-- Центральная колонка (меняется в зависимости от выбранной вкладки) -->
+            <!-- Лента -->
+            <div class="content-area active" id="feed-page">
+                <div class="card">
+                    <h2>Создать пост</h2>
+                    <div class="form-group">
+                        <textarea id="post-content" placeholder="Что у вас нового?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-media">Добавить фото или видео</label>
+                        <input type="file" id="post-media" accept="image/*,video/*">
+                    </div>
+                    <button class="btn" id="create-post-btn">Опубликовать</button>
+                </div>
+                
+                <div id="posts-container">
+                    <!-- Посты будут добавляться здесь -->
+                </div>
+            </div>
+            
+            <!-- Чаты -->
+            <div class="content-area" id="chats-page">
+                <div class="card">
+                    <h2>Чаты</h2>
+                    <div class="chat-container">
+                        <div class="chat-list" id="chat-list">
+                            <!-- Список чатов будет добавляться здесь -->
+                        </div>
+                        <div class="chat-messages">
+                            <div class="messages-area" id="messages-area">
+                                <!-- Сообщения будут добавляться здесь -->
+                            </div>
+                            <div class="message-input">
+                                <input type="text" id="message-input" placeholder="Введите сообщение...">
+                                <button class="btn" id="send-message-btn">Отправить</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Друзья -->
+            <div class="content-area" id="friends-page">
+                <div class="card">
+                    <h2>Мои друзья</h2>
+                    <div class="friends-list" id="friends-list">
+                        <!-- Друзья будут добавляться здесь -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Профиль друга</h2>
+                    <div id="friend-profile">
+                        <!-- Выберите друга, чтобы посмотреть его профиль -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SimTube -->
+            <div class="content-area" id="simtube-page">
+                <div class="card">
+                    <h2>SimTube</h2>
+                    <div class="video-grid" id="video-grid">
+                        <!-- Видео будут добавляться здесь -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Загрузить видео</h2>
+                    <div class="form-group">
+                        <input type="text" id="video-title" placeholder="Название видео">
+                    </div>
+                    <div class="form-group">
+                        <input type="file" id="video-upload" accept="video/*">
+                    </div>
+                    <button class="btn" id="upload-video-btn">Загрузить</button>
+                </div>
+            </div>
+            
+            <!-- Профиль -->
+            <div class="content-area" id="profile-page">
+                <div class="card">
+                    <h2>Мой профиль</h2>
+                    <div class="form-group">
+                        <label for="profile-name">Имя пользователя</label>
+                        <input type="text" id="profile-name" placeholder="Ваше имя">
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-avatar">Аватар</label>
+                        <input type="file" id="profile-avatar" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Ваш ID: <span id="profile-id"></span></label>
+                    </div>
+                    <button class="btn" id="save-profile-btn">Сохранить изменения</button>
+                </div>
+
+                <!-- Блок премиум-подписки -->
+                <div class="card">
+                    <h2>Премиум подписка</h2>
+                    <div id="current-premium-info"></div>
+                    <div class="premium-tiers" id="premium-tiers">
+                        <!-- тарифы будут добавлены динамически -->
+                    </div>
+                    <div id="purchase-section" style="display: none;">
+                        <h3>Оформление подписки</h3>
+                        <p>Выбран тариф: <span id="selected-tier-name"></span></p>
+                        <div>
+                            <label><input type="radio" name="premium-period" value="month" checked> Месяц</label>
+                            <label><input type="radio" name="premium-period" value="year"> Год</label>
+                            <label><input type="radio" name="premium-period" value="forever"> Навсегда</label>
+                        </div>
+                        <p>Сумма: <span id="selected-price">0</span> ₽</p>
+                        <button class="btn btn-premium" id="purchase-premium-btn">Купить</button>
+                        <button class="btn" id="cancel-purchase-btn">Отмена</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Мои посты</h2>
+                    <div id="my-posts">
+                        <!-- Мои посты будут добавляться здесь -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Правая колонка -->
+            <div class="right-sidebar">
+                <div class="card">
+                    <h3>Онлайн друзья</h3>
+                    <div id="online-friends">
+                        <!-- Онлайн друзья будут добавляться здесь -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Уведомления</h3>
+                    <div id="notifications">
+                        <!-- Уведомления будут добавляться здесь -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Формы регистрации и входа -->
+    <div class="container" id="auth-container">
+        <div class="auth-container">
+            <div class="card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="login-tab">Вход</button>
+                    <button class="auth-tab" id="register-tab">Регистрация</button>
+                </div>
+                
+                <!-- Форма входа -->
+                <div class="auth-form active" id="login-form">
+                    <h2>Вход в Симт</h2>
+                    <div class="form-group">
+                        <label for="login-username">Имя пользователя</label>
+                        <input type="text" id="login-username" placeholder="Введите ваше имя">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Пароль</label>
+                        <input type="password" id="login-password" placeholder="Введите ваш пароль">
+                    </div>
+                    <button class="btn" id="login-btn">Войти</button>
+                </div>
+                
+                <!-- Форма регистрации -->
+                <div class="auth-form" id="register-form">
+                    <h2>Регистрация в Симт</h2>
+                    <div class="form-group">
+                        <label for="register-username">Имя пользователя</label>
+                        <input type="text" id="register-username" placeholder="Придумайте имя">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Пароль</label>
+                        <input type="password" id="register-password" placeholder="Придумайте пароль">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password-confirm">Подтвердите пароль</label>
+                        <input type="password" id="register-password-confirm" placeholder="Повторите пароль">
+                    </div>
+                    <button class="btn btn-secondary" id="register-btn">Зарегистрироваться</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Уведомление -->
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // База данных в localStorage
+        const STORAGE_KEYS = {
+            USERS: 'simt_users',
+            POSTS: 'simt_posts',
+            FRIENDS: 'simt_friends',
+            MESSAGES: 'simt_messages',
+            VIDEOS: 'simt_videos',
+            CURRENT_USER: 'simt_current_user'
+        };
+
+        // Описание премиум-тарифов
+        const PREMIUM_TIERS = {
+            1: { name: 'Медный', color: 'copper', priceMonth: 50, priceYear: 450, priceForever: 700, borderColor: '#cd7f32', badgeBg: '#cd7f32', class: 'tier-1' },
+            2: { name: 'Серебряный', color: 'silver', priceMonth: 200, priceYear: 1500, priceForever: 3500, borderColor: '#c0c0c0', badgeBg: '#c0c0c0', class: 'tier-2' },
+            3: { name: 'Золотой', color: 'gold', priceMonth: 500, priceYear: 4600, priceForever: 7500, borderColor: '#ffd700', badgeBg: '#ffd700', class: 'tier-3' },
+            4: { name: 'Админ', color: 'red', priceMonth: null, priceYear: null, priceForever: null, borderColor: '#ff0000', badgeBg: '#ff0000', class: 'tier-4' }
+        };
+
+        // Заранее заданные премиум-пользователи (Степан - админ, остальные - золото)
+        const INITIAL_PREMIUM_USERS = [
+            { username: 'Степан', tier: 4 },
+            { username: 'Гюльнара Магомедовна', tier: 3 },
+            { username: 'Сима', tier: 3 },
+            { username: 'Инга', tier: 3 },
+            { username: 'Uzi', tier: 3 }   // ранее была Софа, заменено на Uzi
+        ];
+
+        // Инициализация данных
+        function initData() {
+            // Преобразуем старый формат пользователей (если был) в новый
+            let users = localStorage.getItem(STORAGE_KEYS.USERS);
+            if (users) {
+                try {
+                    users = JSON.parse(users);
+                    // Если массив строк, преобразуем в массив объектов
+                    if (Array.isArray(users) && users.length > 0 && typeof users[0] === 'string') {
+                        const newUsers = users.map(username => ({
+                            id: 'user_' + Date.now() + Math.random().toString(36).substr(2, 8),
+                            username: username,
+                            password: '', // пустой пароль (для совместимости)
+                            premiumTier: 0,
+                            premiumExpiry: null
+                        }));
+                        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(newUsers));
+                    }
+                } catch (e) {
+                    // если ошибка, создаём новый массив
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
+                }
+            } else {
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
+            }
+
+            // Добавляем начальных премиум-пользователей, если их ещё нет
+            const usersList = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            INITIAL_PREMIUM_USERS.forEach(premium => {
+                if (!usersList.some(u => u.username === premium.username)) {
+                    usersList.push({
+                        id: 'user_' + Date.now() + Math.random().toString(36).substr(2, 8),
+                        username: premium.username,
+                        password: '',   // пустой пароль, при регистрации можно будет установить свой
+                        premiumTier: premium.tier,
+                        premiumExpiry: null // навсегда
+                    });
+                } else {
+                    // Обновим tier у существующих
+                    const user = usersList.find(u => u.username === premium.username);
+                    if (user) user.premiumTier = premium.tier;
+                }
+            });
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
+
+            // Остальные хранилища
+            if (!localStorage.getItem(STORAGE_KEYS.POSTS)) {
+                localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.FRIENDS)) {
+                localStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.MESSAGES)) {
+                localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.VIDEOS)) {
+                localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify([]));
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = type === 'success' ? '#42b72a' : '#f02849';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Получить текущего пользователя (объект)
+        function getCurrentUser() {
+            const username = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (!username) return null;
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            return users.find(u => u.username === username) || null;
+        }
+        
+        // Установить текущего пользователя (по имени)
+        function setCurrentUser(username) {
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(username));
+        }
+        
+        // Выход из системы
+        function logout() {
+            localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+            showAuthScreen();
+        }
+        
+        // Показать экран авторизации
+        function showAuthScreen() {
+            document.getElementById('header').style.display = 'none';
+            document.getElementById('main-container').style.display = 'none';
+            document.getElementById('auth-container').style.display = 'block';
+            
+            // Сброс форм
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-password').value = '';
+            document.getElementById('register-password-confirm').value = '';
+        }
+        
+        // Показать основное приложение
+        function showApp() {
+            document.getElementById('header').style.display = 'block';
+            document.getElementById('main-container').style.display = 'block';
+            document.getElementById('auth-container').style.display = 'none';
+            
+            const currentUser = getCurrentUser();
+            document.getElementById('current-username').textContent = currentUser.username;
+            document.getElementById('profile-id').textContent = currentUser.id;
+            
+            // Загружаем данные
+            loadFeed();
+            loadFriends();
+            loadChats();
+            loadSimTube();
+            loadFriendRequests();
+            loadOnlineFriends();
+            loadMyPosts();
+            loadPremiumUsersList();
+            updatePremiumUI();
+        }
+
+        // ==================== Премиум ====================
+        function getUserPremiumTier(user) {
+            if (!user) return 0;
+            if (user.premiumExpiry === null) return user.premiumTier; // навсегда или админ
+            if (user.premiumExpiry && Date.now() < user.premiumExpiry) return user.premiumTier;
+            return 0; // просрочено
+        }
+
+        function getPremiumClass(tier) {
+            return tier > 0 ? `premium-tier-${tier}` : '';
+        }
+
+        function getPremiumBadge(tier) {
+            if (tier === 0) return '';
+            const tierInfo = PREMIUM_TIERS[tier];
+            return `<span class="premium-badge tier-${tier}">${tierInfo.name}</span>`;
+        }
+
+        // Обновить интерфейс премиума в профиле
+        function updatePremiumUI() {
+            const user = getCurrentUser();
+            const tier = getUserPremiumTier(user);
+            const container = document.getElementById('current-premium-info');
+            let html = `<p>Ваш статус: ${tier ? PREMIUM_TIERS[tier].name : 'Обычный пользователь'}</p>`;
+            if (user.premiumExpiry && user.premiumExpiry !== null) {
+                html += `<p>Действует до: ${new Date(user.premiumExpiry).toLocaleDateString()}</p>`;
+            } else if (user.premiumTier > 0) {
+                html += `<p>Навсегда</p>`;
+            }
+            container.innerHTML = html;
+
+            // Заполнить список тарифов
+            const tiersContainer = document.getElementById('premium-tiers');
+            tiersContainer.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                const t = PREMIUM_TIERS[i];
+                const card = document.createElement('div');
+                card.className = `tier-card tier-${i}`;
+                card.dataset.tier = i;
+                card.innerHTML = `
+                    <h4>${t.name}</h4>
+                    <div class="tier-price">${t.priceMonth}₽/мес</div>
+                    <div>${t.priceYear}₽/год</div>
+                    <div>${t.priceForever}₽ навсегда</div>
+                `;
+                card.addEventListener('click', () => selectTier(i));
+                tiersContainer.appendChild(card);
+            }
+        }
+
+        let selectedTier = null;
+        function selectTier(tierId) {
+            document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`.tier-card[data-tier="${tierId}"]`).classList.add('selected');
+            selectedTier = tierId;
+            document.getElementById('selected-tier-name').textContent = PREMIUM_TIERS[tierId].name;
+            document.getElementById('purchase-section').style.display = 'block';
+            updatePrice();
+        }
+
+        function updatePrice() {
+            if (!selectedTier) return;
+            const period = document.querySelector('input[name="premium-period"]:checked').value;
+            let price = 0;
+            if (period === 'month') price = PREMIUM_TIERS[selectedTier].priceMonth;
+            else if (period === 'year') price = PREMIUM_TIERS[selectedTier].priceYear;
+            else if (period === 'forever') price = PREMIUM_TIERS[selectedTier].priceForever;
+            document.getElementById('selected-price').textContent = price;
+        }
+
+        document.querySelectorAll('input[name="premium-period"]').forEach(r => r.addEventListener('change', updatePrice));
+
+        document.getElementById('purchase-premium-btn').addEventListener('click', () => {
+            if (!selectedTier) return;
+            const period = document.querySelector('input[name="premium-period"]:checked').value;
+            let expiry = null;
+            if (period === 'month') expiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
+            else if (period === 'year') expiry = Date.now() + 365 * 24 * 60 * 60 * 1000;
+            else if (period === 'forever') expiry = null; // навсегда
+
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            const currentUser = getCurrentUser();
+            const userIndex = users.findIndex(u => u.username === currentUser.username);
+            users[userIndex].premiumTier = selectedTier;
+            users[userIndex].premiumExpiry = expiry;
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+            showNotification(`Премиум "${PREMIUM_TIERS[selectedTier].name}" активирован!`);
+            document.getElementById('purchase-section').style.display = 'none';
+            updatePremiumUI();
+            loadFeed(); // перерисовать ленту с обновлёнными бейджами
+        });
+
+        document.getElementById('cancel-purchase-btn').addEventListener('click', () => {
+            document.getElementById('purchase-section').style.display = 'none';
+            selectedTier = null;
+        });
+
+        // Загрузка списка премиум-пользователей в левую колонку
+        function loadPremiumUsersList() {
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            const premiumUsers = users.filter(u => u.premiumTier > 0).sort((a,b) => b.premiumTier - a.premiumTier);
+            const container = document.getElementById('premium-users-list');
+            container.innerHTML = '';
+            premiumUsers.forEach(u => {
+                const tier = getUserPremiumTier(u);
+                if (tier === 0) return;
+                const div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div class="friend-avatar premium-tier-${tier}">${u.username.charAt(0)}</div>
+                    <div>${u.username} ${getPremiumBadge(tier)}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ==================== Поиск по ID ====================
+        document.getElementById('search-user-btn').addEventListener('click', () => {
+            const id = document.getElementById('search-user-id').value.trim();
+            if (!id) return showNotification('Введите ID', 'error');
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            const user = users.find(u => u.id === id);
+            const resultDiv = document.getElementById('search-result');
+            if (user) {
+                const tier = getUserPremiumTier(user);
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <p><strong>${user.username}</strong> ${getPremiumBadge(tier)}</p>
+                    <p>ID: ${user.id}</p>
+                    <button class="btn" onclick="addFriendByName('${user.username}')">Добавить в друзья</button>
+                `;
+            } else {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<p>Пользователь не найден</p>';
+            }
+        });
+
+        // ==================== Посты ====================
+        function loadFeed() {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS)) || [];
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            const container = document.getElementById('posts-container');
+            const currentUser = getCurrentUser();
+            
+            container.innerHTML = '';
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="card"><p>Пока нет постов. Будьте первым, кто опубликует что-то!</p></div>';
+                return;
+            }
+            
+            posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            posts.forEach(post => {
+                const author = users.find(u => u.username === post.author) || { username: post.author, premiumTier: 0 };
+                const tier = getUserPremiumTier(author);
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'card post';
+                
+                let mediaHtml = '';
+                if (post.media) {
+                    if (post.mediaType === 'video') {
+                        mediaHtml = `<video src="${post.media}" controls class="post-video"></video>`;
+                    } else {
+                        mediaHtml = `<img src="${post.media}" class="post-image" alt="Медиа">`;
+                    }
+                }
+                
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="avatar ${getPremiumClass(tier)}">${post.author.charAt(0)}</div>
+                        <div>
+                            <div class="post-author">${post.author} ${getPremiumBadge(tier)}</div>
+                            <div class="post-date">${new Date(post.date).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    ${mediaHtml}
+                    <div class="post-actions">
+                        <button class="like-btn" data-post-id="${post.id}">❤️ ${post.likes || 0}</button>
+                        <button class="comment-btn" data-post-id="${post.id}">💬 Комментировать</button>
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}">
+                        ${post.comments ? post.comments.map(comment => {
+                            const commentAuthor = users.find(u => u.username === comment.author) || { username: comment.author, premiumTier: 0 };
+                            const commentTier = getUserPremiumTier(commentAuthor);
+                            return `
+                                <div class="comment">
+                                    <span class="comment-author">${comment.author} ${getPremiumBadge(commentTier)}:</span>
+                                    <span>${comment.text}</span>
+                                </div>
+                            `;
+                        }).join('') : ''}
+                        <div class="form-group" style="margin-top: 10px;">
+                            <input type="text" class="comment-input" placeholder="Добавить комментарий" data-post-id="${post.id}">
+                            <button class="btn add-comment-btn" data-post-id="${post.id}" style="margin-top: 5px;">Добавить</button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(postElement);
+            });
+            
+            document.querySelectorAll('.add-comment-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.getAttribute('data-post-id');
+                    const input = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
+                    const commentText = input.value.trim();
+                    if (commentText) {
+                        addComment(postId, commentText);
+                        input.value = '';
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.getAttribute('data-post-id');
+                    likePost(postId);
+                });
+            });
+        }
+        
+        function addComment(postId, text) {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS));
+            const post = posts.find(p => p.id === postId);
+            const currentUser = getCurrentUser();
+            
+            if (!post.comments) post.comments = [];
+            post.comments.push({
+                author: currentUser.username,
+                text: text,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+            loadFeed();
+            showNotification('Комментарий добавлен');
+        }
+        
+        function likePost(postId) {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS));
+            const post = posts.find(p => p.id === postId);
+            post.likes = (post.likes || 0) + 1;
+            localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+            loadFeed();
+        }
+        
+        function createPost(content, media = null, mediaType = null) {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS));
+            const currentUser = getCurrentUser();
+            
+            const newPost = {
+                id: Date.now().toString(),
+                author: currentUser.username,
+                content: content,
+                media: media,
+                mediaType: mediaType,
+                date: new Date().toISOString(),
+                likes: 0,
+                comments: []
+            };
+            
+            posts.push(newPost);
+            localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+            loadFeed();
+            showNotification('Пост опубликован');
+        }
+
+        // ==================== Друзья ====================
+        function loadFriends() {
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS)) || [];
+            const currentUser = getCurrentUser();
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            
+            const friends = friendsData.filter(f => 
+                (f.user1 === currentUser.username || f.user2 === currentUser.username) && f.status === 'accepted'
+            ).map(f => f.user1 === currentUser.username ? f.user2 : f.user1);
+            
+            const container = document.getElementById('friends-list');
+            container.innerHTML = '';
+            
+            if (friends.length === 0) {
+                container.innerHTML = '<p>У вас пока нет друзей. Добавьте кого-нибудь!</p>';
+                return;
+            }
+            
+            friends.forEach(friendName => {
+                const friend = users.find(u => u.username === friendName);
+                const tier = friend ? getUserPremiumTier(friend) : 0;
+                const friendElement = document.createElement('div');
+                friendElement.className = 'friend-item';
+                friendElement.innerHTML = `
+                    <div class="friend-avatar ${getPremiumClass(tier)}">${friendName.charAt(0)}</div>
+                    <div>${friendName} ${getPremiumBadge(tier)}</div>
+                    <button class="btn view-profile-btn" data-friend="${friendName}" style="margin-top: 5px; padding: 5px 10px; font-size: 14px;">Профиль</button>
+                `;
+                container.appendChild(friendElement);
+            });
+            
+            document.querySelectorAll('.view-profile-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const friendName = this.getAttribute('data-friend');
+                    viewFriendProfile(friendName);
+                });
+            });
+        }
+
+        function viewFriendProfile(friendName) {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS)) || [];
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            const friend = users.find(u => u.username === friendName);
+            const tier = friend ? getUserPremiumTier(friend) : 0;
+            const friendPosts = posts.filter(post => post.author === friendName);
+            
+            const container = document.getElementById('friend-profile');
+            container.innerHTML = `
+                <h3>Профиль ${friendName} ${getPremiumBadge(tier)}</h3>
+                <div class="friend-avatar ${getPremiumClass(tier)}" style="width: 100px; height: 100px; font-size: 36px; margin: 15px auto;">${friendName.charAt(0)}</div>
+                <p>ID: ${friend ? friend.id : ''}</p>
+                <h4>Посты ${friendName}:</h4>
+                ${friendPosts.length > 0 ? friendPosts.map(post => `
+                    <div class="post" style="margin-bottom: 15px; padding: 10px; border: 1px solid #e4e6eb; border-radius: 5px;">
+                        <div class="post-content">${post.content}</div>
+                        ${post.media ? `<img src="${post.media}" style="max-width: 100%; border-radius: 5px; margin-top: 5px;">` : ''}
+                        <div class="post-date">${new Date(post.date).toLocaleString()}</div>
+                    </div>
+                `).join('') : '<p>У этого пользователя пока нет постов.</p>'}
+            `;
+        }
+        
+        function loadFriendRequests() {
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS)) || [];
+            const currentUser = getCurrentUser();
+            
+            const requests = friendsData.filter(f => f.user2 === currentUser.username && f.status === 'pending');
+            const container = document.getElementById('friend-requests');
+            container.innerHTML = '';
+            
+            if (requests.length === 0) {
+                container.innerHTML = '<p>У вас нет новых заявок в друзья.</p>';
+                return;
+            }
+            
+            requests.forEach(request => {
+                const requestElement = document.createElement('div');
+                requestElement.className = 'friend-request';
+                requestElement.style.marginBottom = '10px';
+                requestElement.style.padding = '10px';
+                requestElement.style.border = '1px solid #e4e6eb';
+                requestElement.style.borderRadius = '5px';
+                
+                requestElement.innerHTML = `
+                    <div><strong>${request.user1}</strong> хочет добавить вас в друзья</div>
+                    <div style="margin-top: 5px;">
+                        <button class="btn accept-request-btn" data-request-id="${request.id}" style="padding: 5px 10px; font-size: 14px; margin-right: 5px;">Принять</button>
+                        <button class="btn reject-request-btn" data-request-id="${request.id}" style="padding: 5px 10px; font-size: 14px; background-color: #f02849;">Отклонить</button>
+                    </div>
+                `;
+                
+                container.appendChild(requestElement);
+            });
+            
+            document.querySelectorAll('.accept-request-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const requestId = this.getAttribute('data-request-id');
+                    processFriendRequest(requestId, true);
+                });
+            });
+            
+            document.querySelectorAll('.reject-request-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const requestId = this.getAttribute('data-request-id');
+                    processFriendRequest(requestId, false);
+                });
+            });
+        }
+        
+        function processFriendRequest(requestId, accept) {
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS));
+            const requestIndex = friendsData.findIndex(f => f.id === requestId);
+            
+            if (accept) {
+                friendsData[requestIndex].status = 'accepted';
+                showNotification('Заявка в друзья принята');
+            } else {
+                friendsData.splice(requestIndex, 1);
+                showNotification('Заявка в друзья отклонена');
+            }
+            
+            localStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(friendsData));
+            loadFriendRequests();
+            loadFriends();
+            loadChats();
+        }
+        
+        window.addFriendByName = function(friendName) {
+            const currentUser = getCurrentUser();
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+            
+            if (!users.some(u => u.username === friendName)) {
+                showNotification('Пользователь не найден', 'error');
+                return;
+            }
+            if (friendName === currentUser.username) {
+                showNotification('Нельзя добавить самого себя', 'error');
+                return;
+            }
+            
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS));
+            const existing = friendsData.find(f => 
+                (f.user1 === currentUser.username && f.user2 === friendName) || 
+                (f.user1 === friendName && f.user2 === currentUser.username)
+            );
+            
+            if (existing) {
+                showNotification('Заявка уже существует или вы уже друзья', 'error');
+                return;
+            }
+            
+            const newRequest = {
+                id: Date.now().toString(),
+                user1: currentUser.username,
+                user2: friendName,
+                status: 'pending',
+                date: new Date().toISOString()
+            };
+            
+            friendsData.push(newRequest);
+            localStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(friendsData));
+            showNotification(`Заявка отправлена ${friendName}`);
+            document.getElementById('friend-name').value = '';
+            loadFriendRequests();
+        };
+
+        document.getElementById('add-friend-btn').addEventListener('click', function() {
+            const friendName = document.getElementById('friend-name').value.trim();
+            if (!friendName) return showNotification('Введите имя', 'error');
+            window.addFriendByName(friendName);
+        });
+        
+        // ==================== Чаты ====================
+        function loadChats() {
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS)) || [];
+            const messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES)) || [];
+            const currentUser = getCurrentUser();
+            
+            const friends = friendsData.filter(f => 
+                (f.user1 === currentUser.username || f.user2 === currentUser.username) && f.status === 'accepted'
+            ).map(f => f.user1 === currentUser.username ? f.user2 : f.user1);
+            
+            const chatList = document.getElementById('chat-list');
+            chatList.innerHTML = '';
+            
+            if (friends.length === 0) {
+                chatList.innerHTML = '<div style="padding: 20px; text-align: center;">У вас нет друзей для общения</div>';
+                return;
+            }
+            
+            friends.forEach(friend => {
+                const chatMessages = messages.filter(m => 
+                    (m.sender === currentUser.username && m.receiver === friend) || 
+                    (m.sender === friend && m.receiver === currentUser.username)
+                );
+                const lastMessage = chatMessages.length > 0 ? chatMessages[chatMessages.length - 1] : null;
+                
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                chatItem.setAttribute('data-friend', friend);
+                chatItem.innerHTML = `
+                    <div><strong>${friend}</strong></div>
+                    ${lastMessage ? `<div style="font-size: 14px; color: #65676b; margin-top: 5px;">${lastMessage.text.substring(0, 30)}${lastMessage.text.length > 30 ? '...' : ''}</div>` : ''}
+                `;
+                
+                chatList.appendChild(chatItem);
+                
+                chatItem.addEventListener('click', function() {
+                    selectChat(friend);
+                    document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            if (friends.length > 0) {
+                const firstChat = chatList.querySelector('.chat-item');
+                if (firstChat) {
+                    firstChat.classList.add('active');
+                    selectChat(friends[0]);
+                }
+            }
+        }
+        
+        function selectChat(friend) {
+            const currentUser = getCurrentUser();
+            const messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES)) || [];
+            
+            const chatMessages = messages.filter(m => 
+                (m.sender === currentUser.username && m.receiver === friend) || 
+                (m.sender === friend && m.receiver === currentUser.username)
+            ).sort((a,b) => new Date(a.date) - new Date(b.date));
+            
+            const messagesArea = document.getElementById('messages-area');
+            messagesArea.innerHTML = '';
+            
+            if (chatMessages.length === 0) {
+                messagesArea.innerHTML = '<div style="text-align: center; padding: 20px; color: #65676b;">Нет сообщений. Начните общение!</div>';
+            } else {
+                chatMessages.forEach(message => {
+                    const isSent = message.sender === currentUser.username;
+                    const messageElement = document.createElement('div');
+                    messageElement.className = `message ${isSent ? 'sent' : 'received'}`;
+                    messageElement.innerHTML = `
+                        <div class="message-content">${message.text}</div>
+                        <div style="font-size: 12px; color: #65676b; margin-top: 5px;">${new Date(message.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                    `;
+                    messagesArea.appendChild(messageElement);
+                });
+            }
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+            document.getElementById('send-message-btn').setAttribute('data-friend', friend);
+        }
+        
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const messageText = messageInput.value.trim();
+            const friend = document.getElementById('send-message-btn').getAttribute('data-friend');
+            const currentUser = getCurrentUser();
+            
+            if (!messageText || !friend) {
+                showNotification('Введите сообщение', 'error');
+                return;
+            }
+            
+            const messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES)) || [];
+            const newMessage = {
+                id: Date.now().toString(),
+                sender: currentUser.username,
+                receiver: friend,
+                text: messageText,
+                date: new Date().toISOString()
+            };
+            
+            messages.push(newMessage);
+            localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+            
+            messageInput.value = '';
+            selectChat(friend);
+            loadChats();
+        }
+
+        document.getElementById('send-message-btn').addEventListener('click', sendMessage);
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // ==================== SimTube ====================
+        function loadSimTube() {
+            const videos = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS)) || [];
+            const container = document.getElementById('video-grid');
+            container.innerHTML = '';
+            
+            if (videos.length === 0) {
+                container.innerHTML = '<p>Пока нет видео. Загрузите первое!</p>';
+                return;
+            }
+            
+            videos.forEach(video => {
+                const videoElement = document.createElement('div');
+                videoElement.className = 'video-item';
+                videoElement.innerHTML = `
+                    <div class="video-thumbnail" onclick="playVideo('${video.id}')">🎥</div>
+                    <div class="video-info">
+                        <h4>${video.title}</h4>
+                        <p>Автор: ${video.author}</p>
+                        <p>Загружено: ${new Date(video.date).toLocaleDateString()}</p>
+                    </div>
+                `;
+                container.appendChild(videoElement);
+            });
+        }
+
+        window.playVideo = function(videoId) {
+            const videos = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS));
+            const video = videos.find(v => v.id === videoId);
+            if (video && video.data) {
+                const modal = document.createElement('div');
+                modal.style.position = 'fixed';
+                modal.style.top = '0';
+                modal.style.left = '0';
+                modal.style.width = '100%';
+                modal.style.height = '100%';
+                modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
+                modal.style.zIndex = '1001';
+                modal.style.display = 'flex';
+                modal.style.alignItems = 'center';
+                modal.style.justifyContent = 'center';
+                modal.innerHTML = `<video src="${video.data}" controls style="max-width:90%; max-height:90%;"></video>`;
+                modal.onclick = () => document.body.removeChild(modal);
+                document.body.appendChild(modal);
+            } else {
+                showNotification('Видео не найдено', 'error');
+            }
+        };
+
+        document.getElementById('upload-video-btn').addEventListener('click', function() {
+            const title = document.getElementById('video-title').value.trim();
+            const videoInput = document.getElementById('video-upload');
+            
+            if (!title) return showNotification('Введите название видео', 'error');
+            if (!videoInput.files[0]) return showNotification('Выберите видеофайл', 'error');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const videos = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS));
+                const currentUser = getCurrentUser();
+                
+                const newVideo = {
+                    id: Date.now().toString(),
+                    title: title,
+                    author: currentUser.username,
+                    date: new Date().toISOString(),
+                    data: e.target.result // сохраняем как DataURL (для небольших видео)
+                };
+                
+                videos.push(newVideo);
+                localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(videos));
+                
+                document.getElementById('video-title').value = '';
+                document.getElementById('video-upload').value = '';
+                loadSimTube();
+                showNotification('Видео загружено');
+            };
+            reader.readAsDataURL(videoInput.files[0]);
+        });
+
+        // ==================== Прочее ====================
+        function loadOnlineFriends() {
+            const friendsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS)) || [];
+            const currentUser = getCurrentUser();
+            
+            const friends = friendsData.filter(f => 
+                (f.user1 === currentUser.username || f.user2 === currentUser.username) && f.status === 'accepted'
+            ).map(f => f.user1 === currentUser.username ? f.user2 : f.user1);
+            
+            const container = document.getElementById('online-friends');
+            container.innerHTML = '';
+            
+            if (friends.length === 0) {
+                container.innerHTML = '<p>Нет друзей онлайн</p>';
+                return;
+            }
+            
+            friends.forEach((friend, index) => {
+                const isOnline = index % 2 === 0; // демо
+                const friendElement = document.createElement('div');
+                friendElement.style.display = 'flex';
+                friendElement.style.alignItems = 'center';
+                friendElement.style.marginBottom = '10px';
+                friendElement.innerHTML = `
+                    <div class="avatar" style="width: 30px; height: 30px; font-size: 14px; margin-right: 10px;">${friend.charAt(0)}</div>
+                    <div>${friend}</div>
+                    <div style="margin-left: auto; width: 10px; height: 10px; border-radius: 50%; background-color: ${isOnline ? '#42b72a' : '#65676b'};"></div>
+                `;
+                container.appendChild(friendElement);
+            });
+        }
+        
+        function loadMyPosts() {
+            const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS)) || [];
+            const currentUser = getCurrentUser();
+            const myPosts = posts.filter(post => post.author === currentUser.username);
+            const container = document.getElementById('my-posts');
+            container.innerHTML = '';
+            
+            if (myPosts.length === 0) {
+                container.innerHTML = '<p>У вас пока нет постов.</p>';
+                return;
+            }
+            
+            myPosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.style.marginBottom = '15px';
+                postElement.style.padding = '10px';
+                postElement.style.border = '1px solid #e4e6eb';
+                postElement.style.borderRadius = '5px';
+                postElement.innerHTML = `
+                    <div class="post-content">${post.content}</div>
+                    ${post.media ? `<img src="${post.media}" style="max-width: 100%; border-radius: 5px; margin-top: 5px;">` : ''}
+                    <div class="post-date">${new Date(post.date).toLocaleString()}</div>
+                `;
+                container.appendChild(postElement);
+            });
+        }
+
+        // ==================== Инициализация ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                showApp();
+            } else {
+                showAuthScreen();
+            }
+            
+            // Навигация
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.content-area').forEach(page => page.classList.remove('active'));
+                    const pageId = this.getAttribute('data-page') + '-page';
+                    document.getElementById(pageId).classList.add('active');
+                });
+            });
+            
+            // Табы авторизации
+            document.getElementById('login-tab').addEventListener('click', function() {
+                document.getElementById('login-tab').classList.add('active');
+                document.getElementById('register-tab').classList.remove('active');
+                document.getElementById('login-form').classList.add('active');
+                document.getElementById('register-form').classList.remove('active');
+            });
+            
+            document.getElementById('register-tab').addEventListener('click', function() {
+                document.getElementById('register-tab').classList.add('active');
+                document.getElementById('login-tab').classList.remove('active');
+                document.getElementById('register-form').classList.add('active');
+                document.getElementById('login-form').classList.remove('active');
+            });
+            
+            // Вход
+            document.getElementById('login-btn').addEventListener('click', function() {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value.trim();
+                if (!username || !password) return showNotification('Заполните все поля', 'error');
+                
+                const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    setCurrentUser(username);
+                    showApp();
+                    showNotification(`Добро пожаловать, ${username}!`);
+                } else {
+                    showNotification('Неверное имя или пароль', 'error');
+                }
+            });
+            
+            // === ОБНОВЛЁННАЯ РЕГИСТРАЦИЯ (разрешены занятые имена) ===
+            document.getElementById('register-btn').addEventListener('click', function() {
+                const username = document.getElementById('register-username').value.trim();
+                const password = document.getElementById('register-password').value.trim();
+                const passwordConfirm = document.getElementById('register-password-confirm').value.trim();
+                
+                if (!username || !password || !passwordConfirm) return showNotification('Заполните все поля', 'error');
+                if (password !== passwordConfirm) return showNotification('Пароли не совпадают', 'error');
+                
+                const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+                const existingUser = users.find(u => u.username === username);
+                
+                if (existingUser) {
+                    // Имя уже существует → обновляем пароль (и входим)
+                    existingUser.password = password;
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                    setCurrentUser(username);
+                    showApp();
+                    showNotification(`Добро пожаловать, ${username}! (ваш премиум сохранён)`);
+                } else {
+                    // Создаём нового пользователя
+                    const newUser = {
+                        id: 'user_' + Date.now() + Math.random().toString(36).substr(2, 8),
+                        username: username,
+                        password: password,
+                        premiumTier: 0,
+                        premiumExpiry: null
+                    };
+                    users.push(newUser);
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                    setCurrentUser(username);
+                    showApp();
+                    showNotification(`Регистрация успешна! Добро пожаловать, ${username}!`);
+                }
+            });
+            
+            // Выход
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Создание поста
+            document.getElementById('create-post-btn').addEventListener('click', function() {
+                const content = document.getElementById('post-content').value.trim();
+                const mediaInput = document.getElementById('post-media');
+                
+                if (!content && !mediaInput.files[0]) return showNotification('Пост не может быть пустым', 'error');
+                
+                let mediaUrl = null;
+                let mediaType = null;
+                if (mediaInput.files[0]) {
+                    const file = mediaInput.files[0];
+                    mediaUrl = URL.createObjectURL(file);
+                    mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+                }
+                
+                createPost(content, mediaUrl, mediaType);
+                document.getElementById('post-content').value = '';
+                document.getElementById('post-media').value = '';
+            });
+            
+            // Сохранение профиля
+            document.getElementById('save-profile-btn').addEventListener('click', function() {
+                const newName = document.getElementById('profile-name').value.trim();
+                const avatarInput = document.getElementById('profile-avatar');
+                
+                if (!newName) return showNotification('Введите имя', 'error');
+                
+                const currentUser = getCurrentUser();
+                const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+                
+                if (newName !== currentUser.username && users.some(u => u.username === newName)) {
+                    return showNotification('Имя занято', 'error');
+                }
+                
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                const oldName = currentUser.username;
+                users[userIndex].username = newName;
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                // Обновляем имя во всех связанных данных
+                const posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS));
+                posts.forEach(p => { if (p.author === oldName) p.author = newName; });
+                localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+                
+                const friends = JSON.parse(localStorage.getItem(STORAGE_KEYS.FRIENDS));
+                friends.forEach(f => {
+                    if (f.user1 === oldName) f.user1 = newName;
+                    if (f.user2 === oldName) f.user2 = newName;
+                });
+                localStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(friends));
+                
+                const messages = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES));
+                messages.forEach(m => {
+                    if (m.sender === oldName) m.sender = newName;
+                    if (m.receiver === oldName) m.receiver = newName;
+                });
+                localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+                
+                const videos = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS));
+                videos.forEach(v => { if (v.author === oldName) v.author = newName; });
+                localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(videos));
+                
+                setCurrentUser(newName);
+                document.getElementById('current-username').textContent = newName;
+                showNotification('Профиль обновлён');
+                loadFeed();
+                loadFriends();
+                loadChats();
+                loadSimTube();
+                loadFriendRequests();
+                loadMyPosts();
+                document.getElementById('profile-name').value = '';
+            });
+        });
+    </script>
+</body>
+</html>
